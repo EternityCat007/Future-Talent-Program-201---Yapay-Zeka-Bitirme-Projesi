@@ -1,7 +1,5 @@
 # Future Talent 201 - Q-Card Generator (Canlı Konteyner Projesi)
 
-Bu repository, Arda (İstanbul Medeniyet Üniversitesi, Endüstri Mühendisliği) tarafından Future Talent 201 modülü bitirme ödevi kapsamında oluşturulmuştur.
-
 ## Proje Amacı ve Çıktısı
 
 Bu projenin amacı salt bir web sayfası yayınlamanın ötesine geçerek, **işlevsel bir Q-Card (Dijital Kartvizit) Üreticisi** tasarlamak ve bu aracı Docker ile konteynerize ederek AWS EC2 ortamına deploy edilmeye hazır hale getirmektir.
