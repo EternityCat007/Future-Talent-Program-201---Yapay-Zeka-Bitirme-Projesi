@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q-Card | Dijital Kartvizit Oluşturucu</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #0056b3; /* Kurumsal Mavi */
+            --secondary-color: #f8f9fa;
+            --text-color: #333;
+            --border-color: #dee2e6;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e9ecef;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .dashboard {
+            max-width: 1100px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 768px) {
+            .dashboard { grid-template-columns: 3fr 2fr; }
+        }
+        header {
+            grid-column: 1 / -1;
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--primary-color);
+        }
+        header h1 { margin: 0; font-size: 1.5rem; color: var(--primary-color); }
+        header p { margin: 5px 0 0; color: #6c757d; font-size: 0.9rem; }
+        .student-badge { text-align: right; }
+        .student-badge strong { display: block; font-size: 1.1rem; }
+        
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .card h2 { margin-top: 0; font-size: 1.2rem; border-bottom: 2px solid var(--secondary-color); padding-bottom: 10px; }
+        
+        /* Form Stilleri */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 15px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        label { font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #495057; }
+        input { padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.95rem; transition: all 0.2s; }
+        input:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(0,86,179,0.1); }
+        
+        /* Sağ Taraf - QR Önizleme */
+        .preview-section { display: flex; flex-direction: column; align-items: center; text-align: center; }
+        #qrcode { margin: 20px 0; padding: 20px; background: white; border: 1px solid var(--border-color); border-radius: 12px; display: inline-block; }
+        .btn { padding: 12px 24px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; width: 100%; margin-bottom: 10px; }
+        .btn-primary { background-color: #28a745; color: white; }
+        .btn-primary:hover { background-color: #218838; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+        .btn-secondary:hover { background-color: #5a6268; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <header>
+        <div>
+            <h1>Q-Card Creator Dashboard</h1>
+            <p>Future Talent 201 Modülü - Canlı Konteyner Projesi</p>
+        </div>
+        <div class="student-badge">
+            <strong>Arda</strong>
+            <span style="color: #6c757d; font-size: 0.85rem;">Endüstri Mühendisliği</span>
+        </div>
+    </header>
+
+    <div class="card">
+        <h2>Kartvizit Bilgileri</h2>
+        <div class="form-grid" id="qcard-form">
+            <div class="form-group">
+                <label>Adınız</label>
+                <input type="text" id="firstName" placeholder="Örn: Arda" oninput="updateQR()">
+            </div>
+            <div class="form-group">
+                <label>Soyadınız</label>
+                <input type="text" id="lastName" placeholder="Soyadınızı girin" oninput="updateQR()">
+            </div>
+            <div class="form-group">
+                <label>Unvan</label>
+                <input type="text" id="title" placeholder="Örn: Jr. Data Analyst" oninput="updateQR()">
+            </div>
+            <div class="form-group">
+                <label>Şirket / Okul</label>
+                <input type="text" id="company" placeholder="Örn: İstanbul Medeniyet Üni." oninput="updateQR()">
+            </div>
+            <div class="form-group full-width">
+                <label>Telefon</label>
+                <input type="tel" id="phone" placeholder="+90 5XX XXX XX XX" oninput="updateQR()">
+            </div>
+            <div class="form-group full-width">
+                <label>E-posta</label>
+                <input type="email" id="email" placeholder="ornek@email.com" oninput="updateQR()">
+            </div>
+            <div class="form-group full-width">
+                <label>Web Sitesi / LinkedIn</label>
+                <input type="url" id="website" placeholder="https://linkedin.com/in/..." oninput="updateQR()">
+            </div>
+        </div>
+    </div>
+
+    <div class="card preview-section">
+        <h2>QR Kod Önizleme</h2>
+        <p style="font-size: 0.85rem; color: #6c757d;">Bilgileri girdikçe QR kod otomatik güncellenir.</p>
+        
+        <div id="qrcode"></div>
+        
+        <button class="btn btn-primary" onclick="downloadVCF()">.VCF Olarak İndir (Rehbere Ekle)</button>
+        <button class="btn btn-secondary" onclick="clearForm()">Formu Temizle</button>
+    </div>
+</div>
+
+<script>
+    let qrcode = new QRCode(document.getElementById("qrcode"), {
+        width: 200,
+        height: 200,
+        colorDark : "#002b5e",
+        colorLight : "#ffffff",
+        correctLevel : QRCode.CorrectLevel.L
+    });
+
+    // Sayfa açıldığında boş bir vCard QR'ı oluştursun
+    updateQR();
+
+    function getVcardString() {
+        const fn = document.getElementById('firstName').value || 'İsimsiz';
+        const ln = document.getElementById('lastName').value || 'Kişi';
+        const title = document.getElementById('title').value || '';
+        const company = document.getElementById('company').value || '';
+        const phone = document.getElementById('phone').value || '';
+        const email = document.getElementById('email').value || '';
+        const web = document.getElementById('website').value || '';
+
+        return `BEGIN:VCARD\nVERSION:3.0\nN:${ln};${fn};;;\nFN:${fn} ${ln}\nORG:${company}\nTITLE:${title}\nTEL;TYPE=WORK,VOICE:${phone}\nEMAIL:${email}\nURL:${web}\nEND:VCARD`;
+    }
+
+    function updateQR() {
+        const vcardData = getVcardString();
+        qrcode.clear(); // Önceki QR'ı sil
+        qrcode.makeCode(vcardData); // Yenisini oluştur
+    }
+
+    function downloadVCF() {
+        const vcardData = getVcardString();
+        const blob = new Blob([vcardData], { type: 'text/vcard' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.setAttribute('hidden', '');
+        a.setAttribute('href', url);
+        
+        // Dosya ismini kişinin adına göre ayarla
+        const fn = document.getElementById('firstName').value || 'kisi';
+        a.setAttribute('download', `${fn}_kartvizit.vcf`);
+        
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+
+    function clearForm() {
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => input.value = '');
+        updateQR();
+    }
+</script>
+
+</body>
+</html>
